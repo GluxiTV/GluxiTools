@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GluxiTools – List Cleaner</title>
+    <style>
+        body {
+            background: #0d1117;
+            color: #f0f6fc;
+            font-family: Arial, sans-serif;
+            margin: auto;
+            max-width: 850px;
+            padding: 40px 20px;
+        }
+        h1 { color: #58a6ff; }
+        .container {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 16px;
+            padding: 25px;
+        }
+        textarea {
+            width: 100%;
+            height: 180px;
+            background: #0d1117;
+            color: white;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 15px;
+            box-sizing: border-box;
+            font-size: 15px;
+            resize: vertical;
+        }
+        button {
+            background: #238636;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 5px 10px 0;
+            font-weight: bold;
+        }
+        button:hover { background: #2ea043; }
+        .secondary { background: #30363d; }
+        .stats { color: #58a6ff; }
+        footer {
+            text-align: center;
+            color: #8b949e;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>⚡ GluxiTools</h1>
+<p>Simple tools for everyday productivity.</p>
+
+<div class="container">
+    <h2>List Cleaner</h2>
+    <p>Entferne Duplikate, Leerzeilen und unnötige Leerzeichen.</p>
+
+    <textarea id="input"
+        placeholder="Liste hier einfügen..."></textarea>
+
+    <p>
+        <label>
+            <input type="checkbox" id="sort">
+            Alphabetisch sortieren
+        </label>
+    </p>
+
+    <button onclick="cleanList()">Bereinigen</button>
+    <button class="secondary" onclick="resetList()">Leeren</button>
+
+    <h3>Ergebnis</h3>
+
+    <textarea id="output" readonly></textarea>
+
+    <p class="stats" id="stats" role="status"></p>
+
+    <button onclick="copyResult()">Kopieren</button>
+    <button onclick="downloadResult()">TXT herunterladen</button>
+</div>
+
+<footer>
+    GluxiTools v0.1.0 | Developed by GluxiTV
+</footer>
+
+<script>
+function cleanList() {
+    const input = document.getElementById("input").value;
+
+    const lines = input
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(line => line.length > 0);
+
+    const unique = [...new Set(lines)];
+
+    if (document.getElementById("sort").checked) {
+        unique.sort((a, b) =>
+            a.localeCompare(b, "de-CH", { numeric: true })
+        );
+    }
+
+    document.getElementById("output").value = unique.join("\n");
+
+    document.getElementById("stats").textContent =
+        `${unique.length} Einträge | ` +
+        `${lines.length - unique.length} Duplikate entfernt`;
+}
+
+async function copyResult() {
+    const output = document.getElementById("output");
+
+    if (!output.value) return;
+
+    try {
+        await navigator.clipboard.writeText(output.value);
+        document.getElementById("stats").textContent =
+            "Erfolgreich kopiert!";
+    } catch {
+        output.select();
+        alert("Bitte mit Strg+C kopieren.");
+    }
+}
+
+function downloadResult() {
+    const text = document.getElementById("output").value;
+
+    if (!text) return;
+
+    const blob = new Blob([text], {
+        type: "text/plain;charset=utf-8"
+    });
+
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "GluxiTools-Result.txt";
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+function resetList() {
+    document.getElementById("input").value = "";
+    document.getElementById("output").value = "";
+    document.getElementById("stats").textContent = "";
+}
+</script>
+
+</body>
+</html>
