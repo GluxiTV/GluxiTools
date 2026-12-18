@@ -1,0 +1,55 @@
+*{box-sizing:border-box}
+:root{font:16px/1.5 system-ui,sans-serif;color:#10243d;background:#f2f6fa;--muted:#51657b;--blue:#254ecc;--line:#d8e1ec}
+body,h1,h2,p{margin:0}
+.wrap{width:min(1120px,92%);margin:auto}
+header{background:#10243d;color:white}
+header .wrap,.brand,.intro,.heading,.bar,footer,.options{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .wrap{height:75px}
+.brand{font-weight:750;font-size:23px;letter-spacing:-1px;gap:10px}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+.right{margin-left:auto}
+.tag{color:#bacce3;border:1px solid #455974;border-radius:6px;font:13px monospace;padding:3px 7px}
+.intro,.heading,footer{justify-content:space-between}
+.intro{margin:36px 0 24px}
+h1{font-size:clamp(30px,4vw,40px);letter-spacing:-1.6px}
+p,footer,.quiet,small{color:var(--muted)}
+.local{background:#d5f6ed;color:#09624f;border-radius:25px;padding:7px 14px;font-size:14px;font-weight:600}
+nav{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-bottom:18px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.download,select,input[type=file],input[type=number],input[type=text]{border:1px solid var(--line);border-radius:10px;padding:10px 15px;max-width:100%;background:white}
+button,.download{cursor:pointer;font-weight:600;font-size:15px}
+button:hover,.download:hover{border-color:var(--blue);box-shadow:0 2px 6px #10243d12}
+button:disabled{opacity:.45;cursor:default}
+nav button{display:grid;justify-items:center;gap:7px;padding:15px 2px;font-size:14px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:var(--blue)}
+nav [aria-pressed=true],.primary,.download{background:var(--blue);color:white;border-color:var(--blue)}
+nav [aria-pressed=true] svg{color:white}
+#panel{background:white;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 26px #25457208;padding:26px}
+h2{font-size:24px;letter-spacing:-.6px}
+.heading{padding-bottom:18px;border-bottom:1px solid #e6ebf2;margin-bottom:18px}
+.options,.bar{gap:12px 18px;margin:15px 0}
+.options{font-size:15px}
+input[type=checkbox]{accent-color:var(--blue);width:16px;height:16px;vertical-align:-2px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cols>*{min-width:0}
+label{font-weight:500}
+textarea,.preview,pre{display:block;width:100%;resize:vertical;min-height:210px;background:#f8fafd;border:1px solid var(--line);padding:16px;border-radius:12px;font:15px/1.55 Consolas,monospace;margin-top:8px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea:focus,input:focus,button:focus-visible,select:focus{outline:3px solid #7398fe;outline-offset:2px}
+#message{color:#09624f;overflow-wrap:anywhere}
+#message.error{color:#ab253e}
+footer{font-size:14px;padding:20px 0 36px}
+input[type=file]{display:block;width:100%;padding:22px;background:#f8fafd;border:1px dashed #90a9c8;margin:8px 0}
+input::file-selector-button{background:#dfe9ff;color:#143ba8;padding:10px 15px;border:0;border-radius:8px;font-weight:600;cursor:pointer;margin-right:16px}
+canvas,img.previewImg{display:block;max-width:100%;max-height:360px;object-fit:contain;margin:10px auto}
+.scroll{overflow:auto;max-height:360px}
+table{border-collapse:collapse}
+td{border:1px solid var(--line);padding:0}
+td input{border:0;background:#f8fafd;width:145px;padding:9px}
+ins,del{display:block;text-decoration:none;padding:4px 9px;white-space:pre-wrap;overflow-wrap:anywhere}
+ins{background:#d5f6ed;color:#124b36}del{background:#ffe6e8;color:#932133}
+#diff{font:15px/1.6 monospace}
+#diff div{white-space:pre-wrap;overflow-wrap:anywhere;padding:4px 9px}
+#secret{width:100%;font:18px monospace}
+.download{display:inline-block;margin:10px 0}
+@media(max-width:840px){nav{grid-template-columns:repeat(4,1fr)}.cols{grid-template-columns:1fr}.intro{margin:20px 0}#panel{padding:16px}nav button{font-size:12px;padding:9px 1px}nav{gap:5px}textarea{min-height:146px}.tag{display:none}.heading{gap:10px}header .wrap{height:62px}.options{gap:10px}.local{font-size:12px}}

@@ -1,111 +1,30 @@
 <!doctype html>
 <html lang="de-CH">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>Listen bereinigen · GluxiTools</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#172341;font:16px/1.5 system-ui,sans-serif}
-main{max-width:1120px;margin:auto;padding:32px 5%}header,.row,section,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-header{border-bottom:1px solid #dce1ed;padding-bottom:22px;font-size:20px;letter-spacing:-.5px}
-b i{background:#433bd0;color:white;padding:6px 10px;border-radius:10px;font: bold 18px monospace;margin-right:9px}
-small,footer{color:#51607b;font-size:14px;letter-spacing:0}
-h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.05em;margin:38px 0 4px;line-height:1.2}
-p{color:#51607b;margin:8px 0 26px}section{justify-content:flex-start;gap:12px 22px;margin-bottom:20px;font-size:15px}
-input{accent-color:#433bd0;width:17px;height:17px;vertical-align:-3px;margin:0 6px 0 0}
-label,button{cursor:pointer}article{flex:1 1 310px;background:white;border:1px solid #dce1ed;border-radius:18px;overflow:hidden;box-shadow:0 5px 15px #24366c06}
-article .row{padding:15px 20px;border-bottom:1px solid #e7ebf4;font-weight:650}
-output{font-size:14px;color:#433bd0;background:#f0efff;border-radius:40px;padding:3px 11px}
-textarea{display:block;resize:vertical;border:0;width:100%;height:270px;background:transparent;padding:18px 20px;font:16px/1.7 Consolas,monospace;color:inherit}
-textarea:focus{outline:2px solid #655bfd;outline-offset:-3px}
-button{font:600 14px system-ui;padding:11px 14px;border:0;border-radius:10px;background:#edf0f8;color:#303b61}
-button:hover{filter:brightness(.94)}button:disabled{opacity:.5;cursor:default}
-.actions{display:flex;gap:8px;padding:15px;flex-wrap:wrap}
-#copy{background:#433bd0;color:white}footer{margin-top:18px}
-@media(max-width:760px){textarea{height:175px}main{padding:18px 4%}h1{margin-top:24px}}
-</style>
-<main>
-<header><b><i>G/</i>GluxiTools</b><small>Offline nutzbar · v0.1.0</small></header>
-<h1>Listen bereinigen</h1>
-<p>Füge deine Liste ein. Leerzeilen und Leerzeichen am Zeilenrand verschwinden automatisch.</p>
-<section aria-label="Optionen">
-<label><input id="unique" type="checkbox" checked>Duplikate entfernen</label>
-<label><input id="fold" type="checkbox">Gross-/Kleinschreibung ignorieren</label>
-<label><input id="sort" type="checkbox">A–Z sortieren</label>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>GluxiTools · Lokale Werkzeuge</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="./index.html"><img src="logo.svg" alt="" width="36" height="36">GluxiTools</a>
+<span class="tag">v0.2.0</span><a class="right" href="https://github.com/GluxiTV/GluxiTools" target="_blank" rel="noreferrer">GitHub ↗</a></div></header>
+<main class="wrap">
+<div class="intro"><div><h1>Deine Werkzeuge</h1><p>Dateien und Texte direkt im Browser bearbeiten.</p></div><span class="local">● &nbsp; Lokal, ohne Upload</span></div>
+<nav aria-label="Werkzeuge"></nav>
+<section id="panel">
+<div class="heading"><div><h2 id="title"></h2><p id="hint"></p></div><button class="quiet" id="reset">Zurücksetzen</button></div>
+<div id="content"></div>
+<div id="message" role="status"></div>
 </section>
-<div class="row">
-<article>
-<div class="row"><label for="source">Eingabe</label><output id="before"></output></div>
-<textarea id="source" spellcheck="false" placeholder="Ein Eintrag pro Zeile …"></textarea>
-<div class="actions"><button id="example">Beispiel laden</button><button id="clear">Leeren</button></div>
-</article>
-<article>
-<div class="row"><label for="result">Ergebnis</label><output id="after"></output></div>
-<textarea id="result" readonly placeholder="Hier erscheint deine bereinigte Liste."></textarea>
-<div class="actions"><button id="copy">Kopieren</button><button id="save">Als TXT speichern</button></div>
-</article>
-</div>
-<footer><span id="status" role="status"></span><span>Verarbeitung lokal im Browser</span></footer>
+<footer><span>GluxiTools · MIT</span><a href="https://github.com/GluxiTV/GluxiTools/issues" target="_blank" rel="noreferrer">Feedback geben ↗</a></footer>
 </main>
-<script>
-function clean(text, options) {
-  const lines = text ? text.split(/\r\n?|\n/) : [];
-  const seen = new Set();
-  const items = [];
-  for (const raw of lines) {
-    const item = raw.trim();
-    if (!item) continue;
-    if (options.unique) {
-      const key = options.fold ? item.toLocaleLowerCase('de-CH') : item;
-      if (seen.has(key)) continue;
-      seen.add(key);
-    }
-    items.push(item);
-  }
-  if (options.sort) items.sort(new Intl.Collator('de-CH', {numeric:true}).compare);
-  return {input:lines.length, output:items.length, text:items.join('\n')};
-}
-
-const el = id => document.getElementById(id);
-const count = n => n + (n === 1 ? ' Zeile' : ' Zeilen');
-function update() {
-  const data = clean(el('source').value, {
-    unique:el('unique').checked, fold:el('fold').checked, sort:el('sort').checked
-  });
-  el('fold').disabled = !el('unique').checked;
-  el('before').textContent = count(data.input);
-  el('after').textContent = count(data.output);
-  el('result').value = data.text;
-  el('status').textContent = count(data.input - data.output) + ' entfernt';
-  el('copy').disabled = el('save').disabled = !data.output;
-}
-document.addEventListener('input', update);
-el('example').onclick = () => {
-  if (el('source').value && !confirm('Eingabe durch das Beispiel ersetzen?')) return;
-  el('source').value = ' Bern  \nZürich\n\nBern\nBasel\nbasel';
-  update();
-};
-el('clear').onclick = () => {
-  el('source').value = '';
-  update();
-  el('source').focus();
-};
-el('copy').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(el('result').value);
-    el('status').textContent = 'Ergebnis kopiert.';
-  } catch {
-    el('result').select();
-    el('status').textContent = 'Ergebnis markiert. Bitte mit Strg+C kopieren.';
-  }
-};
-el('save').onclick = () => {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([el('result').value], {type:'text/plain;charset=utf-8'}));
-  link.download = 'liste.txt';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-};
-update();
-</script>
-</html>
+<script src="pdf-lib.min.js"></script>
+<script src="exceljs.min.js"></script>
+<script src="papaparse.min.js"></script>
+<script src="qrcode.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body></html>
